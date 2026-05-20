@@ -1,0 +1,98 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String       @id @default(cuid())
+  anonymousKey String       @unique
+  displayName  String
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+  predictions  Prediction[]
+
+  @@index([displayName])
+}
+
+model Team {
+  id          String   @id @default(cuid())
+  pandaTeamId Int?     @unique
+  name        String
+  acronym     String?
+  imageUrl    String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Match {
+  id                  String          @id @default(cuid())
+  pandaMatchId         Int             @unique
+  slug                String?
+  name                String?
+  leagueName          String?
+  serieName           String?
+  tournamentName      String?
+  status              String
+  scheduledAt         DateTime?
+  beginAt             DateTime?
+  endAt               DateTime?
+  originalScheduledAt DateTime?
+  rescheduled         Boolean         @default(false)
+  numberOfGames       Int?
+  winnerPandaTeamId   Int?
+  winnerName          String?
+  rawJson             String
+  syncedAt            DateTime
+  resolvedAt          DateTime?
+  createdAt           DateTime        @default(now())
+  updatedAt           DateTime        @updatedAt
+  opponents           MatchOpponent[]
+  predictions         Prediction[]
+
+  @@index([status])
+  @@index([scheduledAt])
+  @@index([pandaMatchId])
+}
+
+model MatchOpponent {
+  id               String   @id @default(cuid())
+  matchId          String
+  pandaOpponentId  Int
+  pandaTeamId      Int?
+  name             String
+  acronym          String?
+  imageUrl         String?
+  side             Int
+  rawJson          String?
+  match            Match    @relation(fields: [matchId], references: [id], onDelete: Cascade)
+
+  @@unique([matchId, pandaOpponentId])
+  @@index([matchId])
+  @@index([pandaTeamId])
+}
+
+model Prediction {
+  id                      String   @id @default(cuid())
+  userId                  String
+  matchId                 String
+  selectedPandaOpponentId Int
+  selectedPandaTeamId     Int?
+  selectedTeamName        String
+  status                  String   @default("pending")
+  pointsAwarded           Int      @default(0)
+  lockedAt                DateTime?
+  resolvedAt              DateTime?
+  createdAt               DateTime @default(now())
+  updatedAt               DateTime @updatedAt
+  user                    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  match                   Match    @relation(fields: [matchId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, matchId])
+  @@index([userId])
+  @@index([matchId])
+  @@index([status])
+}

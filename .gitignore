@@ -1,0 +1,15 @@
+.env
+.env.*
+!.env.example
+.next
+node_modules
+dist
+coverage
+prisma/dev.db
+prisma/dev.db-journal
+*.log
+.tmp-test
+.tmp-test/
+tsconfig.tsbuildinfo
+.playwright-mcp
+.claude
